@@ -5,6 +5,7 @@ from datetime import datetime
 from pathlib import Path
 
 from openpyxl import Workbook
+from openpyxl.styles import Alignment
 
 import requests
 from bs4 import BeautifulSoup
@@ -113,9 +114,17 @@ def exportar_excel(libros, archivo):
             "Sí" if libro["disponible"] else "No",
             libro["url"],
         ])
+    for celda in hoja["E"][1:]:
+        url = celda.value
+        celda.value = "Ver libro"
+        celda.hyperlink = url
+        celda.style = "Hyperlink"
     for columna in hoja.columns:
         ancho_maximo = max(len(str(celda.value)) for celda in columna if celda.value is not None)
-        hoja.column_dimensions[columna[0].column_letter].width = ancho_maximo 
+        hoja.column_dimensions[columna[0].column_letter].width = min(ancho_maximo + 2, 50)
+
+    for celda in hoja["A"]:
+        celda.alignment = Alignment(wrap_text=True)
     wb.save(archivo)        
 
 
