@@ -1,55 +1,46 @@
 # Monitor de precios
 
-Scraper en Python que recorre una tienda online, guarda un historial de precios en CSV y detecta qué productos cambiaron de precio entre una corrida y la anterior.
+Scraper en Python que recorre un catálogo de libros online, extrae los datos de cada producto y los exporta a un reporte de Excel listo para compartir con un cliente.
 
-Está probado sobre [books.toscrape.com](https://books.toscrape.com/), un sitio hecho para practicar scraping. La estructura es fácil de adaptar a otras tiendas: solo hay que cambiar la URL y los selectores de la función `extraer_libros`.
+El sitio usado es [books.toscrape.com](https://books.toscrape.com), una página pensada para practicar scraping.
 
 ## Qué hace
 
-- Recorre las 50 páginas del catálogo (unos 1000 productos) siguiendo el botón "siguiente".
-- Extrae título, precio, rating, disponibilidad y URL de cada producto.
-- Limpia los datos: el precio pasa de texto (`£51.77`) a número (`51.77`).
-- Agrega cada corrida a `historial_precios.csv` con fecha y hora, sin borrar las anteriores.
-- Compara con el último precio guardado y muestra los productos que subieron o bajaron.
-- Espera medio segundo entre páginas para no sobrecargar el servidor.
+- Extrae de cada libro: **título, precio, rating, disponibilidad y link**.
+- Genera un archivo Excel (`reporte_precios.xlsx`) con una hoja llamada "Precios actuales".
+- Ajusta automáticamente el ancho de las columnas y parte los títulos largos en varias líneas para que todo se lea bien.
+- Convierte cada URL en un link clickeable ("Ver libro").
 
-## Cómo usarlo
+## Resultado
 
-Requiere Python 3. En Windows (PowerShell):
-
-```powershell
-git clone https://github.com/Massimo-1405/monitor-precios.git
-cd monitor-precios
-python -m venv .venv
-.venv\Scripts\Activate.ps1
-pip install -r requirements.txt
-python scraper.py
-```
-
-La primera corrida crea el historial. En las siguientes, el script avisa si algún precio cambió.
+![Reporte de Excel generado](imagenes/reporte-excel.png)
 
 ## Tecnologías
 
-- Python
-- `requests` para descargar las páginas
-- `beautifulsoup4` para leer el HTML
-- `csv` de la librería estándar para el historial
+Python, `requests`, `BeautifulSoup` y `openpyxl`.
 
-## Ejemplo de salida
+## Cómo usarlo
 
-Cuando algún precio cambió respecto de la corrida anterior, el script lo informa así (cambios simulados para esta demostración):
+1. Cloná el repositorio:
+   ```
+   git clone https://github.com/Massimo-1405/monitor-precios.git
+   cd monitor-precios
+   ```
+2. Creá y activá un entorno virtual:
+   ```
+   python -m venv .venv
+   .venv\Scripts\activate
+   ```
+3. Instalá las dependencias:
+   ```
+   pip install -r requirements.txt
+   ```
+4. Ejecutá el scraper:
+   ```
+   python scraper.py
+   ```
+5. Abrí el archivo `reporte_precios.xlsx` que se genera en la carpeta del proyecto.
 
-```
-Se guardaron 1000 libros en historial_precios.csv
-Cambios de precio detectados: 2
-- In Her Wake: bajó de 80.09 a 12.84 (-67.25)
-- A Murder in Time: bajó de 109.8 a 16.64 (-93.16)
-```
+## Autor
 
-En [`ejemplo_historial.csv`](ejemplo_historial.csv) hay una muestra del archivo que genera.
-
-## Próximas mejoras
-
-- Exportar el historial a Excel
-- Enviar alertas cuando cambie un precio
-- Configurar la URL y los selectores desde un archivo
+Massimo, estudiante de Ciencias de la Computación (UBA). Si necesitás un scraper o un reporte automatizado para tu negocio, escribime por GitHub.
