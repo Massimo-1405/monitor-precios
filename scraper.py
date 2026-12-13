@@ -4,6 +4,8 @@ import time
 from datetime import datetime
 from pathlib import Path
 
+from openpyxl import Workbook
+
 import requests
 from bs4 import BeautifulSoup
 from urllib.parse import urljoin
@@ -13,7 +15,7 @@ RATINGS = {"One": 1, "Two": 2, "Three": 3, "Four": 4, "Five": 5}
 PAUSA_SEGUNDOS = 0.5
 ARCHIVO_HISTORIAL = Path("historial_precios.csv")
 CAMPOS = ["fecha", "titulo", "precio", "rating", "disponible", "url"]
-
+ARCHIVO_EXCEL = Path("reporte_precios.xlsx")
 
 def descargar_soup(url):
     response = requests.get(url, timeout=10)
@@ -97,6 +99,24 @@ def mostrar_cambios(cambios):
     for c in cambios[:10]:
         movimiento = "subió" if c["diferencia"] > 0 else "bajó"
         print(f"- {c['titulo']}: {movimiento} de {c['anterior']} a {c['actual']} ({c['diferencia']:+})")
+        
+def exportar_excel(libros, archivo):
+    wb = Workbook()
+    hoja = wb.active
+    hoja.title = "Precios actuales"
+    hoja.append(["Título", "Precio (£)", "Rating", "Disponible", "URL"])
+    for libro in libros:
+        hoja.append([
+            libro["titulo"],
+            libro["precio"],
+            libro["rating"],
+            "Sí" if libro["disponible"] else "No",
+            libro["url"],
+        ])
+    for columna in hoja.columns:
+        ancho_maximo = max(len(str(celda.value)) for celda in columna if celda.value is not None)
+        hoja.column_dimensions[columna[0].column_letter].width = ancho_maximo 
+    wb.save(archivo)        
 
 
 if __name__ == "__main__":
@@ -104,5 +124,7 @@ if __name__ == "__main__":
     libros = obtener_todos_los_libros(URL)
     cambios = detectar_cambios(libros, ultimos_precios)
     guardar_historial(libros, ARCHIVO_HISTORIAL)
+    exportar_excel(libros, ARCHIVO_EXCEL)
+    print(f"Reporte Excel generado: {ARCHIVO_EXCEL}")
     print(f"Se guardaron {len(libros)} libros en {ARCHIVO_HISTORIAL}")
     mostrar_cambios(cambios)
